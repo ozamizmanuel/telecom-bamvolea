@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Servicios Telecom — BamVolea</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f1f5f9;color:#1e293b;min-height:100vh}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 16px}
+h1{font-size:22px;font-weight:700;color:#1e293b}
+.sub{font-size:13px;color:#94a3b8;margin-top:4px;margin-bottom:24px}
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.kpi{background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:16px}
+.kpi-v{font-size:26px;font-weight:700}
+.kpi-l{font-size:12px;color:#64748b;margin-top:4px}
+.kpi-s{font-size:11px;color:#94a3b8}
+/* Tabs */
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tab{padding:9px 18px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:1px solid #e2e8f0;background:#fff;color:#64748b;transition:all .15s}
+.tab:hover{background:#f1f5f9}
+.tab.on{background:#2563eb;color:#fff;border-color:#2563eb;box-shadow:0 2px 8px #2563eb33}
+/* Panel */
+.panel{display:none}.panel.on{display:block}
+/* Tabla */
+.card{background:#fff;border-radius:12px;border:1px solid #e2e8f0;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead tr{background:#f8fafc;border-bottom:1px solid #e2e8f0}
+th{padding:11px 14px;text-align:left;font-weight:600;color:#64748b;font-size:11px;white-space:nowrap}
+.tc{text-align:center}.tr{text-align:right}
+tbody tr{border-bottom:1px solid #f1f5f9;transition:background .1s}
+tbody tr:hover{background:#eff6ff}
+td{padding:11px 14px;vertical-align:middle}
+.cn{font-weight:600;color:#1e293b;font-size:13px}
+.cc{font-size:11px;color:#94a3b8;margin-top:2px}
+.ca{font-size:11px;color:#d97706;margin-top:3px}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap;margin:1px}
+.ck{color:#16a34a;font-weight:700;font-size:15px}
+.cx{color:#cbd5e1;font-size:14px}
+.hi{color:#dc2626;font-weight:700;font-size:14px}
+.lo{color:#16a34a;font-weight:700;font-size:14px}
+.mi{color:#1e293b;font-weight:700;font-size:14px}
+.warn{font-size:11px;color:#d97706}
+.tot td{background:#eff6ff;border-top:2px solid #bfdbfe;font-weight:700;color:#1d4ed8;font-size:15px}
+.tot .tl{text-align:right;color:#475569;font-size:12px;padding-right:20px}
+/* Grafico */
+.chart-box{background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:24px}
+.chart-title{font-size:14px;font-weight:600;color:#475569;margin-bottom:20px}
+.bars{display:flex;align-items:flex-end;gap:16px;height:240px;padding:0 8px}
+.bar-col{display:flex;flex-direction:column;align-items:center;flex:1;gap:6px;height:100%;justify-content:flex-end}
+.bar-label{font-size:11px;color:#64748b;font-weight:600}
+.bar-val{font-size:11px;color:#64748b}
+.bar-rect{width:100%;border-radius:6px 6px 0 0;max-width:60px;transition:opacity .2s;cursor:default}
+.bar-rect:hover{opacity:.8}
+.legend-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:24px}
+.leg{display:flex;align-items:center;gap:10px;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px}
+.leg-dot{width:11px;height:11px;border-radius:50%;flex-shrink:0}
+.leg-name{font-size:12px;font-weight:600;color:#374151}
+.leg-op{font-size:11px;color:#94a3b8}
+.leg-cost{font-size:13px;font-weight:700;color:#1e293b;margin-left:auto}
+.alertbox{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:14px 16px;margin-top:20px}
+.alertbox-t{font-size:13px;font-weight:600;color:#92400e;margin-bottom:8px}
+.alertbox li{font-size:12px;color:#b45309;margin-bottom:5px;list-style:none}
+/* Detalle */
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.cbtn{padding:8px 14px;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid #e2e8f0;background:#fff;color:#64748b;transition:all .15s}
+.cbtn:hover{background:#f1f5f9}
+.cbtn.sel{color:#fff;border-color:transparent}
+.empty{background:#fff;border-radius:12px;border:1px solid #e2e8f0;text-align:center;padding:48px 24px;color:#94a3b8;font-size:13px}
+.dcard{background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:22px}
+.dhead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.dname{font-size:19px;font-weight:700;color:#1e293b}
+.dcity{font-size:13px;color:#94a3b8;margin-top:3px}
+.dbadges{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.dcost{font-size:28px;font-weight:700;color:#2563eb;text-align:right}
+.dcost-s{font-size:11px;color:#94a3b8;text-align:right}
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.sbox{background:#f8fafc;border-radius:8px;padding:12px;text-align:center}
+.sicon{font-size:20px;margin-bottom:4px}
+.sval{font-size:12px;font-weight:600;color:#374151}
+.slbl{font-size:11px;color:#94a3b8}
+.sec{margin-bottom:18px}
+.sec-t{font-size:13px;font-weight:600;color:#475569;margin-bottom:8px}
+.lrow{display:flex;align-items:center;gap:10px;background:#f8fafc;border-radius:8px;padding:8px 14px;margin-bottom:5px;font-size:13px;flex-wrap:wrap}
+.lnum{font-family:monospace;color:#2563eb;font-weight:600;min-width:96px}
+.lplan{color:#374151;flex:1}
+.lmeta{font-size:11px;color:#94a3b8}
+.frow{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;border-radius:8px;padding:8px 14px;margin-bottom:5px;font-size:13px;flex-wrap:wrap;gap:6px}
+.fimp{font-weight:600;color:#1e293b}
+.xtags{display:flex;flex-wrap:wrap;gap:7px}
+.xtag{font-size:11px;background:#eff6ff;color:#2563eb;border:1px solid #bfdbfe;border-radius:999px;padding:3px 11px}
+.abanner{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 14px;font-size:13px;color:#92400e;margin-top:14px}
+.footer{text-align:right;font-size:11px;color:#94a3b8;margin-top:14px}
+@media(max-width:680px){.kpis{grid-template-columns:repeat(2,1fr)}.sgrid{grid-template-columns:repeat(2,1fr)}.legend-grid{grid-template-columns:1fr}.bars{gap:8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Servicios Telecom — BamVolea</h1>
+  <p class="sub">Comparativa por club · datos extraídos de facturas</p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-v" style="color:#2563eb">808,08 €</div><div class="kpi-l">Gasto total/mes</div><div class="kpi-s">IVA incluido</div></div>
+    <div class="kpi"><div class="kpi-v" style="color:#374151">6</div><div class="kpi-l">Clubs analizados</div><div class="kpi-s">con factura</div></div>
+    <div class="kpi"><div class="kpi-v" style="color:#4f46e5">15</div><div class="kpi-l">Líneas móviles</div><div class="kpi-s">en total</div></div>
+    <div class="kpi"><div class="kpi-v" style="color:#7c3aed">2/6</div><div class="kpi-l">Con centralita</div><div class="kpi-s">clubs</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" onclick="show('tabla',this)">📋 Comparativa</button>
+    <button class="tab" onclick="show('grafico',this)">📊 Costes</button>
+    <button class="tab" onclick="show('detalle',this)">🔍 Detalle líneas</button>
+  </div>
+
+  <!-- TABLA -->
+  <div id="panel-tabla" class="panel on">
+    <div class="card">
+    <table>
+      <thead><tr>
+        <th>Club</th><th>Operador</th><th>Tarifa / Plan</th>
+        <th class="tc">Fijo</th><th>Internet</th><th class="tc">Móviles</th>
+        <th class="tc">TV</th><th class="tc">Centralita</th><th class="tr">Total/mes</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td><div class="cn">Club Indoor Fitness</div><div class="cc">Getafe (Madrid)</div></td>
+          <td><span class="badge" style="background:#0066cc1a;color:#0066cc;border:1px solid #0066cc40">Telefónica</span></td>
+          <td style="font-size:12px;color:#64748b">Fusión Negocios 2 + Plus BM</td>
+          <td class="tc"><span class="ck">✓</span><div class="cc">916954619</div></td>
+          <td><b style="font-size:12px">Fibra 600 Mb</b></td>
+          <td class="tc" style="color:#2563eb;font-weight:700">3</td>
+          <td class="tc"><span class="cx">—</span></td>
+          <td class="tc"><span class="cx">—</span></td>
+          <td class="tr"><span class="mi">169,14 €</span></td>
+        </tr>
+        <tr>
+          <td><div class="cn">Club GGP</div><div class="cc">L'Hospitalet (Barcelona)</div></td>
+          <td><span class="badge" style="background:#0099441a;color:#009944;border:1px solid #00994440">DIGI</span></td>
+          <td style="font-size:12px;color:#64748b">Fibra 300 Mb + IlimiTODO</td>
+          <td class="tc"><span class="ck">✓</span><div class="cc">934974677</div></td>
+          <td><b style="font-size:12px">Fibra 300 Mb</b></td>
+          <td class="tc" style="color:#2563eb;font-weight:700">2</td>
+          <td class="tc"><span class="cx">—</span></td>
+          <td class="tc"><span class="cx">—</span></td>
+          <td class="tr"><span class="lo">38,00 €</span></td>
+        </tr>
+        <tr>
+          <td><div class="cn">Indoor Padel Training</div><div class="cc">Alicante</div><div class="ca">⚠️ El más caro — revisar negociación</div></td>
+          <td><span class="badge" style="background:#e600001a;color:#e60000;border:1px solid #e6000040">Vodafone</span></td>
+          <td style="font-size:12px;color:#64748b">Plan Mini Pro + Fibra 600 Mb</td>
+          <td class="tc"><span class="ck">✓</span><div class="cc">919199515</div></td>
+          <td><b style="font-size:12px">Fibra 600 Mb</b></td>
+          <td class="tc" style="color:#2563eb;font-weight:700">3</td>
+          <td class="tc"><span class="cx">—</span></td>
+          <td class="tc"><span class="ck">✓</span></td>
+          <td class="tr"><span class="hi">219,52 €</span></td>
+        </tr>
+        <tr>
+          <td><div class="cn">Padel Indoor Punta Chica</div><div class="cc">Alcalá de Henares (Madrid)</div><div class="ca">⚠️ Internet vía radio, no fibra</div></td>
+          <td><span class="badge" style="background:#009fe31a;color:#009fe3;border:1px solid #009fe340">Movistar</span></td>
+          <td style="font-size:12px;color:#64748b">Internet Radio + Ilimitada Max 5G+</td>
+          <td class="tc"><span class="ck">✓</span><div class="cc">918982833</div></td>
+          <td><b style="font-size:12px">Internet Radio</b><div class="warn">⚠️ No es fibra</div></td>
+          <td class="tc" style="color:#2563eb;font-weight:700">2</td>
+          <td class="tc"><span class="cx">—</span></td>
+          <td class="tc"><span class="cx">—</span></td>
+          <td class="tr"><span class="mi">70,00 €</span></td>
+        </tr>
+        <tr>
+          <td><div class="cn">Futbol 5 Center</div><div class="cc">Barakaldo (Vizcaya)</div><div class="ca">⚠️ Dos operadores con fibra activa</div></td>
+          <td>
+            <span class="badge" style="background:#ff66001a;color:#ff6600;border:1px solid #ff660040">Orange</span>
+            <span class="badge" style="background:#e84e0f1a;color:#e84e0f;border:1px solid #e84e0f40">Euskaltel</span>
+          </td>
+          <td style="font-size:12px;color:#64748b">Conecta Pymes 1Gb + Infinity</td>
+          <td class="tc"><span class="ck">✓</span><div class="cc">946759377<br>946120180</div></td>
+          <td><b style="font-size:12px">Fibra 1 Gb × 2</b><div class="warn">⚠️ Dos operadores</div></td>
+          <td class="tc" style="color:#2563eb;font-weight:700">5</td>
+          <td class="tc"><span class="cx">—</span></td>
+          <td class="tc"><span class="ck">✓</span></td>
+          <td class="tr"><span class="hi">262,42 €</span></td>
+        </tr>
+        <tr>
+          <td><div class="cn">Tenis5 Padelprix</div><div class="cc">León</div><div class="ca">⚠️ Sin líneas móviles</div></td>
+          <td><span class="badge" style="background:#0066cc1a;color:#0066cc;border:1px solid #0066cc40">Telefónica</span></td>
+          <td style="font-size:12px;color:#64748b">Fibra 600 Empresas</td>
+          <td class="tc"><span class="ck">✓</span><div class="cc">987346600</div></td>
+          <td><b style="font-size:12px">Fibra 600 Mb</b></td>
+          <td class="tc"><span class="cx">—</span></td>
+          <td class="tc"><span class="cx">—</span></td>
+          <td class="tc"><span class="cx">—</span></td>
+          <td class="tr"><span class="lo">49,00 €</span></td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr class="tot">
+          <td colspan="8" class="tl">TOTAL MENSUAL</td>
+          <td class="tr">808,08 €</td>
+        </tr>
+      </tfoot>
+    </table>
+    </div>
+  </div>
+
+  <!-- GRÁFICO -->
+  <div id="panel-grafico" class="panel">
+    <div class="chart-box">
+      <div class="chart-title">Gasto mensual por club (€ con IVA)</div>
+      <div class="bars" id="barchart"></div>
+      <div class="legend-grid" id="legend"></div>
+      <div class="alertbox">
+        <div class="alertbox-t">📌 Puntos de atención</div>
+        <ul>
+          <li>• <strong>PIC (Futbol 5 Center)</strong> paga 262€/mes con dos operadores de internet — mayor potencial de ahorro</li>
+          <li>• <strong>IPT (Indoor Padel Training)</strong> paga 219€ con solo Vodafone — revisar negociación</li>
+          <li>• <strong>GGP (Barcelona)</strong> es el más económico (38€) con DIGI — referencia de precio para el grupo</li>
+          <li>• <strong>T5P (León)</strong> no tiene ninguna línea móvil contratada</li>
+          <li>• <strong>PCH (Punta Chica)</strong> tiene conexión vía radio, no fibra</li>
+          <li>• Ningún club tiene TV contratada en estas facturas</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- DETALLE -->
+  <div id="panel-detalle" class="panel">
+    <div class="btns" id="clubbtns"></div>
+    <div id="club-detail"><div class="empty">Selecciona un club para ver el detalle de sus líneas y facturas</div></div>
+  </div>
+
+  <div class="footer">Datos extraídos de facturas · Importes con IVA incluido</div>
+</div>
+
+<script>
+const CLUBS = [
+  {
+    codigo:"GIP", nombre:"Club Indoor Fitness", ciudad:"Getafe (Madrid)",
+    ops:["Telefónica"], opColors:["#0066CC"],
+    tarifas:"Fusión Negocios 2 + Plus BM",
+    fijo:"916954619", internet:"Fibra 600 Mb", internetWarn:"",
+    moviles:3, tv:false, centralita:false,
+    lineas:[
+      {num:"609614847", plan:"Fusión Negocios 2 — Principal", datos:"25 GB (ilimitados 2Mb)", calls:"Ilimitadas"},
+      {num:"incluida", plan:"Fusión Negocios 2 — Adicional", datos:"25 GB (ilimitados 2Mb)", calls:"Ilimitadas"},
+      {num:"699567964", plan:"Plus BM", datos:"—", calls:"Incluidas"},
+    ],
+    facturas:[
+      {op:"Telefónica", opColor:"#0066CC", concepto:"Fusión Negocios 2 — fijo + Fibra 600Mb + 2 móviles", imp:137.68},
+      {op:"Telefónica", opColor:"#0066CC", concepto:"Línea adicional Plus BM", imp:31.46},
+    ],
+    extras:["Bono Fijo Internacional 1.000 min","Roaming Zona 1","500 SMS/línea"],
+    total:169.14, alerta:null
+  },
+  {
+    codigo:"GGP", nombre:"Club GGP", ciudad:"L'Hospitalet de Llobregat (Barcelona)",
+    ops:["DIGI"], opColors:["#009944"],
+    tarifas:"Fibra 300 Mb + IlimiTODO",
+    fijo:"934974677", internet:"Fibra 300 Mb", internetWarn:"",
+    moviles:2, tv:false, centralita:false,
+    lineas:[
+      {num:"641006935", plan:"IlimiTODO", datos:"Ilimitados", calls:"Ilimitadas"},
+      {num:"614489488", plan:"IlimiTODO", datos:"Ilimitados", calls:"Ilimitadas"},
+    ],
+    facturas:[
+      {op:"DIGI", opColor:"#009944", concepto:"Fibra 300Mb + fijo + 2 móviles IlimiTODO", imp:38.00},
+    ],
+    extras:["El más económico del grupo","Llamadas nacionales ilimitadas"],
+    total:38.00, alerta:null
+  },
+  {
+    codigo:"IPT", nombre:"Indoor Padel Training", ciudad:"Alicante",
+    ops:["Vodafone"], opColors:["#E60000"],
+    tarifas:"Plan Mini Pro + Fibra Empresas 600 Mb",
+    fijo:"919199515", internet:"Fibra 600 Mb", internetWarn:"",
+    moviles:3, tv:false, centralita:true,
+    lineas:[
+      {num:"652797863", plan:"Plan Mini Pro Sin compromiso", datos:"—", calls:"Incluidas"},
+      {num:"673812522", plan:"Plan Mini Pro Sin compromiso", datos:"—", calls:"Incluidas"},
+      {num:"673812529", plan:"Plan Mini Pro Sin compromiso", datos:"—", calls:"Incluidas"},
+    ],
+    facturas:[
+      {op:"Vodafone", opColor:"#E60000", concepto:"Fibra 600Mb + fijo IP + 3 móviles + centralita virtual", imp:219.52},
+    ],
+    extras:["Red Empresa Teléfono IP","Centralita Virtual OV (610171321)"],
+    total:219.52, alerta:"El más caro del grupo con un solo operador — revisar negociación"
+  },
+  {
+    codigo:"PCH", nombre:"Padel Indoor Punta Chica", ciudad:"Alcalá de Henares (Madrid)",
+    ops:["Movistar"], opColors:["#009FE3"],
+    tarifas:"Internet Radio + Ilimitada Max 5G+",
+    fijo:"918982833", internet:"Internet Radio", internetWarn:"⚠️ Conexión vía radio, no fibra",
+    moviles:2, tv:false, centralita:false,
+    lineas:[
+      {num:"682379930", plan:"Línea Móvil Ilimitada Max", datos:"60 GB 5G+", calls:"Ilimitadas"},
+      {num:"699131243", plan:"Línea Adicional Ilimitada Max", datos:"100 GB 5G+", calls:"Ilimitadas"},
+    ],
+    facturas:[
+      {op:"Movistar", opColor:"#009FE3", concepto:"Línea fija + Internet Radio", imp:36.00},
+      {op:"Movistar", opColor:"#009FE3", concepto:"2 líneas Ilimitada Max 5G+", imp:34.00},
+    ],
+    extras:["Roaming UE incluido","100 min/mes a móviles desde fijo"],
+    total:70.00, alerta:"Conexión a internet vía radio — valorar migración a fibra si disponible"
+  },
+  {
+    codigo:"PIC", nombre:"Futbol 5 Center", ciudad:"Barakaldo (Vizcaya)",
+    ops:["Orange","Euskaltel"], opColors:["#FF6600","#E84E0F"],
+    tarifas:"Conecta Pymes 1Gb (Orange) + Infinity (Euskaltel)",
+    fijo:"946759377 · 946120180", internet:"Fibra 1 Gb × 2", internetWarn:"⚠️ Dos operadores con fibra activa",
+    moviles:5, tv:false, centralita:true,
+    lineas:[
+      {num:"635283543", plan:"Orange Empresas Infinita", datos:"Ilimitados", calls:"Ilimitadas"},
+      {num:"645683055", plan:"Orange Empresas Infinita", datos:"Ilimitados", calls:"Ilimitadas"},
+      {num:"672648438", plan:"Euskaltel Tarifa Infinity", datos:"Ilimitados", calls:"Ilimitadas"},
+      {num:"747459212", plan:"Euskaltel Tarifa Infinity (DUO)", datos:"Ilimitados", calls:"Ilimitadas"},
+      {num:"747459213", plan:"Euskaltel Tarifa Infinity", datos:"Ilimitados", calls:"Ilimitadas"},
+    ],
+    facturas:[
+      {op:"Orange", opColor:"#FF6600", concepto:"Fibra 1Gb + fijo (946759377)", imp:68.97},
+      {op:"Orange", opColor:"#FF6600", concepto:"2 móviles Empresas Infinita + centralita virtual", imp:82.28},
+      {op:"Euskaltel", opColor:"#E84E0F", concepto:"Fibra 1Gb + fijo (946120180) + 3 móviles Infinity", imp:111.17},
+    ],
+    extras:["Centralita Virtual Orange (2 agentes)","Cloud ilimitado + Antivirus (Euskaltel)"],
+    total:262.42, alerta:"Dos operadores de internet activos — potencial ahorro consolidando"
+  },
+  {
+    codigo:"T5P", nombre:"Tenis5 Padelprix", ciudad:"León",
+    ops:["Telefónica"], opColors:["#0066CC"],
+    tarifas:"Fibra 600 Empresas",
+    fijo:"987346600", internet:"Fibra 600 Mb", internetWarn:"",
+    moviles:0, tv:false, centralita:false,
+    lineas:[],
+    facturas:[
+      {op:"Telefónica", opColor:"#0066CC", concepto:"Fibra 600 Empresas — fijo + internet", imp:49.00},
+    ],
+    extras:["Llamadas ilimitadas a fijos nacionales","50 min/mes a móviles"],
+    total:49.00, alerta:"Sin líneas móviles contratadas"
+  }
+];
+
+// Tabs
+function show(id, btn) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('panel-'+id).classList.add('on');
+  btn.classList.add('on');
+}
+
+// Barras
+const maxVal = Math.max(...CLUBS.map(c=>c.total));
+const bc = document.getElementById('barchart');
+CLUBS.forEach(c=>{
+  const pct = (c.total/maxVal)*100;
+  const col = c.opColors[0];
+  bc.innerHTML += `
+    <div class="bar-col">
+      <div class="bar-val">${c.total.toFixed(0)}€</div>
+      <div class="bar-rect" style="height:${pct}%;background:${col}" title="${c.nombre}: ${c.total.toFixed(2)}€"></div>
+      <div class="bar-label">${c.codigo}</div>
+    </div>`;
+});
+
+// Leyenda
+const lg = document.getElementById('legend');
+CLUBS.forEach(c=>{
+  lg.innerHTML += `
+    <div class="leg">
+      <div class="leg-dot" style="background:${c.opColors[0]}"></div>
+      <div>
+        <div class="leg-name">${c.nombre}</div>
+        <div class="leg-op">${c.ops.join(' + ')}</div>
+      </div>
+      <div class="leg-cost">${c.total.toFixed(0)}€</div>
+    </div>`;
+});
+
+// Botones detalle
+let selCodigo = null;
+const btnWrap = document.getElementById('clubbtns');
+CLUBS.forEach(c=>{
+  const b = document.createElement('button');
+  b.className='cbtn';
+  b.textContent=`${c.codigo} — ${c.nombre}`;
+  b.onclick=()=>selectClub(c.codigo, b, c.opColors[0]);
+  btnWrap.appendChild(b);
+});
+
+function selectClub(cod, btn, color) {
+  if(selCodigo===cod){selCodigo=null;renderDetail(null);document.querySelectorAll('.cbtn').forEach(b=>b.classList.remove('sel'));b.style.background='';b.style.color='';return;}
+  selCodigo=cod;
+  document.querySelectorAll('.cbtn').forEach(b=>{b.classList.remove('sel');b.style.background='';b.style.color='';});
+  btn.classList.add('sel');btn.style.background=color;btn.style.color='#fff';
+  renderDetail(CLUBS.find(c=>c.codigo===cod));
+}
+
+function renderDetail(c) {
+  const el = document.getElementById('club-detail');
+  if(!c){el.innerHTML='<div class="empty">Selecciona un club para ver el detalle de sus líneas y facturas</div>';return;}
+  const badges = c.ops.map((op,i)=>`<span class="badge" style="background:${c.opColors[i]}1a;color:${c.opColors[i]};border:1px solid ${c.opColors[i]}40">${op}</span>`).join('');
+  const costClass = c.total>200?'hi':c.total<50?'lo':'mi';
+  const lineasHtml = c.lineas.length ? `
+    <div class="sec">
+      <div class="sec-t">📱 Líneas móviles</div>
+      ${c.lineas.map(l=>`<div class="lrow"><span class="lnum">${l.num}</span><span class="lplan">${l.plan}</span><span class="lmeta">Datos: ${l.datos}</span><span class="lmeta">Llamadas: ${l.calls}</span></div>`).join('')}
+    </div>` : '';
+  const factHtml = `
+    <div class="sec">
+      <div class="sec-t">🧾 Desglose de facturas</div>
+      ${c.facturas.map(f=>`<div class="frow"><div style="display:flex;align-items:center;gap:8px"><span class="badge" style="background:${f.opColor}1a;color:${f.opColor};border:1px solid ${f.opColor}40">${f.op}</span><span style="color:#374151;font-size:13px">${f.concepto}</span></div><span class="fimp">${f.imp.toFixed(2)} €</span></div>`).join('')}
+    </div>`;
+  const extrasHtml = c.extras.length ? `
+    <div class="sec">
+      <div class="sec-t">✨ Servicios incluidos / notas</div>
+      <div class="xtags">${c.extras.map(e=>`<span class="xtag">${e}</span>`).join('')}</div>
+    </div>` : '';
+  const alertHtml = c.alerta ? `<div class="abanner">⚠️ ${c.alerta}</div>` : '';
+  el.innerHTML = `
+    <div class="dcard">
+      <div class="dhead">
+        <div>
+          <div class="dname">${c.nombre}</div>
+          <div class="dcity">${c.ciudad}</div>
+          <div class="dbadges">${badges}</div>
+        </div>
+        <div>
+          <div class="dcost">${c.total.toFixed(2)} €</div>
+          <div class="dcost-s">total mensual (IVA incl.)</div>
+        </div>
+      </div>
+      <div class="sgrid">
+        <div class="sbox"><div class="sicon">📞</div><div class="sval">${c.fijo}</div><div class="slbl">Línea fija</div></div>
+        <div class="sbox"><div class="sicon">🌐</div><div class="sval">${c.internet}</div><div class="slbl">Internet</div></div>
+        <div class="sbox"><div class="sicon">📱</div><div class="sval">${c.moviles||'—'}</div><div class="slbl">Líneas móviles</div></div>
+        <div class="sbox"><div class="sicon">☎️</div><div class="sval">${c.centralita?'Sí':'No'}</div><div class="slbl">Centralita</div></div>
+      </div>
+      ${lineasHtml}${factHtml}${extrasHtml}${alertHtml}
+    </div>`;
+}
+</script>
+</body>
+</html>
